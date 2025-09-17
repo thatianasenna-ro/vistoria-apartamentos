@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vistoria de Apartamentos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .apartment-type {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .type-card {
+            padding: 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .type-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .type-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .type-card p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .checklist-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 2px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .item-content {
+            flex: 1;
+            margin-right: 15px;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .item-desc {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        .status-buttons {
+            display: flex;
+            gap: 8px;
+            margin-right: 15px;
+        }
+
+        .status-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .status-btn.bom {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-btn.bom.selected {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-btn.ruim {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-btn.ruim.selected {
+            background: #dc3545;
+            color: white;
+        }
+
+        .photo-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .photo-btn:hover {
+            background: #5a67d8;
+            transform: scale(1.05);
+        }
+
+        .photo-btn.has-photo {
+            background: #28a745;
+        }
+
+        .photo-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photos-container {
+            display: none;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .photos-container.show {
+            display: flex;
+        }
+
+        .photo-thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #e1e8ed;
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .report-section {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .report-section.show {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .apartment-type {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .status-buttons {
+                flex-direction: column;
+            }
+
+            .checklist-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Vistoria de Apartamentos</h1>
+            <p>Sistema digital para entrada e saída de inquilinos</p>
+        </div>
+
+        <div class="content">
+            <!-- Informações Básicas -->
+            <div class="form-group">
+                <label>Tipo de Vistoria</label>
+                <select id="tipoVistoria">
+                    <option value="entrada">Vistoria de Entrada</option>
+                    <option value="saida">Vistoria de Saída</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Nome do Inquilino</label>
+                <input type="text" id="nomeInquilino" placeholder="Digite o nome completo">
+            </div>
+
+            <div class="form-group">
+                <label>Endereço do Apartamento</label>
+                <input type="text" id="endereco" placeholder="Rua, número, complemento">
+            </div>
+
+            <div class="form-group">
+                <label>Data da Vistoria</label>
+                <input type="date" id="dataVistoria">
+            </div>
+
+            <!-- Seleção do Tipo de Apartamento -->
+            <div class="apartment-type">
+                <div class="type-card" data-type="1dorm">
+                    <h3>1 Dormitório</h3>
+                    <p>Apartamento compacto</p>
+                </div>
+                <div class="type-card" data-type="2dorm">
+                    <h3>2 Dormitórios</h3>
+                    <p>Apartamento família</p>
+                </div>
+            </div>
+
+            <!-- Checklist -->
+            <div id="checklistContainer"></div>
+
+            <div class="form-group">
+                <label>Observações Gerais</label>
+                <textarea id="observacoes" rows="4" placeholder="Anote aqui qualquer observação adicional..."></textarea>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="limparFormulario()">Limpar</button>
+                <button class="btn btn-primary" onclick="gerarRelatorio()">Gerar Relatório</button>
+            </div>
+
+            <!-- Seção do Relatório -->
+            <div id="reportSection" class="report-section">
+                <h3>📋 Relatório da Vistoria</h3>
+                <div id="reportContent"></div>
+                <button class="btn btn-primary" onclick="baixarRelatorio()" style="margin-top: 20px; width: 100%;">
+                    📱 Baixar Relatório
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para visualizar fotos -->
+    <div id="photoModal" class="modal" onclick="closeModal()">
+        <img id="modalImage" src="" alt="Foto ampliada">
+    </div>
+
+    <!-- Input file oculto para fotos -->
+    <input type="file" id="fileInput" accept="image/*" capture="camera" multiple style="display: none;">
+
+    <script>
+        // Definição dos itens de checklist para cada tipo de apartamento
+        const checklistItems = {
+            '1dorm': {
+                'Sala de Estar': [
+                    { name: 'Piso', desc: 'Estado geral do piso' },
+                    { name: 'Paredes', desc: 'Pintura e integridade' },
+                    { name: 'Teto', desc: 'Forro e iluminação' },
+                    { name: 'Janelas', desc: 'Vidros, esquadrias e fechaduras' },
+                    { name: 'Tomadas e Interruptores', desc: 'Funcionamento elétrico' }
+                ],
+                'Dormitório': [
+                    { name: 'Piso', desc: 'Estado geral do piso' },
+                    { name: 'Paredes', desc: 'Pintura e integridade' },
+                    { name: 'Teto', desc: 'Forro e iluminação' },
+                    { name: 'Janela', desc: 'Vidros, esquadrias e fechaduras' },
+                    { name: 'Armário Embutido', desc: 'Portas e prateleiras' }
+                ],
+                'Cozinha': [
+                    { name: 'Piso', desc: 'Cerâmica e rejunte' },
+                    { name: 'Azulejos', desc: 'Revestimento das paredes' },
+                    { name: 'Pia', desc: 'Cuba e torneira' },
+                    { name: 'Armários', desc: 'Portas e dobradiças' },
+                    { name: 'Fogão', desc: 'Funcionamento (se incluído)' }
+                ],
+                'Banheiro': [
+                    { name: 'Piso', desc: 'Cerâmica e rejunte' },
+                    { name: 'Azulejos', desc: 'Revestimento das paredes' },
+                    { name: 'Vaso Sanitário', desc: 'Funcionamento e fixação' },
+                    { name: 'Chuveiro', desc: 'Registro e ducha' },
+                    { name: 'Pia', desc: 'Cuba e torneira' },
+                    { name: 'Espelho', desc: 'Estado do espelho' }
+                ],
+                'Área de Serviço': [
+                    { name: 'Piso', desc: 'Estado geral' },
+                    { name: 'Paredes', desc: 'Pintura' },
+                    { name: 'Tanque', desc: 'Funcionamento' },
+                    { name: 'Varal', desc: 'Fixação' }
+                ]
+            },
+            '2dorm': {
+                'Sala de Estar': [
+                    { name: 'Piso', desc: 'Estado geral do piso' },
+                    { name: 'Paredes', desc: 'Pintura e integridade' },
+                    { name: 'Teto', desc: 'Forro e iluminação' },
+                    { name: 'Janelas', desc: 'Vidros, esquadrias e fechaduras' },
+                    { name: 'Tomadas e Interruptores', desc: 'Funcionamento elétrico' }
+                ],
+                'Dormitório 1': [
+                    { name: 'Piso', desc: 'Estado geral do piso' },
+                    { name: 'Paredes', desc: 'Pintura e integridade' },
+                    { name: 'Teto', desc: 'Forro e iluminação' },
+                    { name: 'Janela', desc: 'Vidros, esquadrias e fechaduras' },
+                    { name: 'Armário Embutido', desc: 'Portas e prateleiras' }
+                ],
+                'Dormitório 2': [
+                    { name: 'Piso', desc: 'Estado geral do piso' },
+                    { name: 'Paredes', desc: 'Pintura e integridade' },
+                    { name: 'Teto', desc: 'Forro e iluminação' },
+                    { name: 'Janela', desc: 'Vidros, esquadrias e fechaduras' },
+                    { name: 'Armário Embutido', desc: 'Portas e prateleiras' }
+                ],
+                'Cozinha': [
+                    { name: 'Piso', desc: 'Cerâmica e rejunte' },
+                    { name: 'Azulejos', desc: 'Revestimento das paredes' },
+                    { name: 'Pia', desc: 'Cuba e torneira' },
+                    { name: 'Armários', desc: 'Portas e dobradiças' },
+                    { name: 'Fogão', desc: 'Funcionamento (se incluído)' }
+                ],
+                'Banheiro': [
+                    { name: 'Piso', desc: 'Cerâmica e rejunte' },
+                    { name: 'Azulejos', desc: 'Revestimento das paredes' },
+                    { name: 'Vaso Sanitário', desc: 'Funcionamento e fixação' },
+                    { name: 'Chuveiro', desc: 'Registro e ducha' },
+                    { name: 'Pia', desc: 'Cuba e torneira' },
+                    { name: 'Espelho', desc: 'Estado do espelho' }
+                ],
+                'Área de Serviço': [
+                    { name: 'Piso', desc: 'Estado geral' },
+                    { name: 'Paredes', desc: 'Pintura' },
+                    { name: 'Tanque', desc: 'Funcionamento' },
+                    { name: 'Varal', desc: 'Fixação' }
+                ]
+            }
+        };
+
+        let currentApartmentType = '';
+        let currentPhotos = {};
+        let currentItem = null;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('dataVistoria').valueAsDate = new Date();
+            
+            // Event listeners para seleção do tipo de apartamento
+            document.querySelectorAll('.type-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    currentApartmentType = this.dataset.type;
+                    generateChecklist();
+                });
+            });
+
+            // Event listener para o input de arquivo
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+        });
+
+        function generateChecklist() {
+            const container = document.getElementById('checklistContainer');
+            const items = checklistItems[currentApartmentType];
+            
+            container.innerHTML = '';
+            
+            Object.keys(items).forEach(section => {
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'checklist-section';
+                
+                const sectionTitle = document.createElement('div');
+                sectionTitle.className = 'section-title';
+                sectionTitle.textContent = section;
+                sectionDiv.appendChild(sectionTitle);
+                
+                items[section].forEach((item, index) => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'checklist-item';
+                    itemDiv.innerHTML = `
+                        <div class="item-content">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-desc">${item.desc}</div>
+                        </div>
+                        <div class="status-buttons">
+                            <button class="status-btn bom" onclick="setStatus('${section}', ${index}, 'bom')">BOM</button>
+                            <button class="status-btn ruim" onclick="setStatus('${section}', ${index}, 'ruim')">RUIM</button>
+                        </div>
+                        <button class="photo-btn" onclick="openCamera('${section}', ${index})" title="Adicionar foto">
+                            📷
+                            <span class="photo-count" id="count-${section}-${index}" style="display: none;">0</span>
+                        </button>
+                        <div class="photos-container" id="photos-${section}-${index}"></div>
+                    `;
+                    sectionDiv.appendChild(itemDiv);
+                });
+                
+                container.appendChild(sectionDiv);
+            });
+        }
+
+        function setStatus(section, index, status) {
+            const buttons = document.querySelectorAll(`[onclick="setStatus('${section}', ${index}, 'bom')"], [onclick="setStatus('${section}', ${index}, 'ruim')"]`);
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            
+            const selectedBtn = document.querySelector(`[onclick="setStatus('${section}', ${index}, '${status}')"]`);
+            selectedBtn.classList.add('selected');
+        }
+
+        function openCamera(section, index) {
+            currentItem = { section, index };
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            if (!files || !currentItem) return;
+
+            const { section, index } = currentItem;
+            const key = `${section}-${index}`;
+            
+            if (!currentPhotos[key]) {
+                currentPhotos[key] = [];
+            }
+
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentPhotos[key].push(e.target.result);
+                    updatePhotoDisplay(section, index);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Limpar input
+            event.target.value = '';
+        }
+
+        function updatePhotoDisplay(section, index) {
+            const key = `${section}-${index}`;
+            const photos = currentPhotos[key] || [];
+            
+            const photoBtn = document.querySelector(`[onclick="openCamera('${section}', ${index})"]`);
+            const countSpan = document.getElementById(`count-${section}-${index}`);
+            const photosContainer = document.getElementById(`photos-${section}-${index}`);
+
+            if (photos.length > 0) {
+                photoBtn.classList.add('has-photo');
+                countSpan.textContent = photos.length;
+                countSpan.style.display = 'flex';
+                
+                photosContainer.innerHTML = '';
+                photos.forEach((photo, photoIndex) => {
+                    const img = document.createElement('img');
+                    img.src = photo;
+                    img.className = 'photo-thumb';
+                    img.onclick = () => showModal(photo);
+                    photosContainer.appendChild(img);
+                });
+                photosContainer.classList.add('show');
+            }
+        }
+
+        function showModal(imageSrc) {
+            document.getElementById('modalImage').src = imageSrc;
+            document.getElementById('photoModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('photoModal').classList.remove('show');
+        }
+
+        function gerarRelatorio() {
+            if (!currentApartmentType) {
+                alert('Por favor, selecione o tipo de apartamento primeiro.');
+                return;
+            }
+
+            const tipoVistoria = document.getElementById('tipoVistoria').value;
+            const nomeInquilino = document.getElementById('nomeInquilino').value;
+            const endereco = document.getElementById('endereco').value;
+            const dataVistoria = document.getElementById('dataVistoria').value;
+            const observacoes = document.getElementById('observacoes').value;
+
+            let reportHTML = `
+                <h4>📋 Relatório de ${tipoVistoria === 'entrada' ? 'Entrada' : 'Saída'}</h4>
+                <p><strong>Inquilino:</strong> ${nomeInquilino}</p>
+                <p><strong>Endereço:</strong> ${endereco}</p>
+                <p><strong>Data:</strong> ${new Date(dataVistoria).toLocaleDateString('pt-BR')}</p>
+                <p><strong>Tipo:</strong> ${currentApartmentType === '1dorm' ? '1 Dormitório' : '2 Dormitórios'}</p>
+                <hr style="margin: 20px 0;">
+            `;
+
+            const items = checklistItems[currentApartmentType];
+            Object.keys(items).forEach(section => {
+                reportHTML += `<h5>${section}</h5>`;
+                items[section].forEach((item, index) => {
+                    const buttons = document.querySelectorAll(`[onclick="setStatus('${section}', ${index}, 'bom')"], [onclick="setStatus('${section}', ${index}, 'ruim')"]`);
+                    let status = 'Não verificado';
+                    buttons.forEach(btn => {
+                        if (btn.classList.contains('selected')) {
+                            status = btn.textContent;
+                        }
+                    });
+                    
+                    const key = `${section}-${index}`;
+                    const photoCount = currentPhotos[key] ? currentPhotos[key].length : 0;
+                    
+                    reportHTML += `
+                        <p>• <strong>${item.name}:</strong> ${status} ${photoCount > 0 ? `(${photoCount} foto${photoCount > 1 ? 's' : ''})` : ''}</p>
+                    `;
+                });
+            });
+
+            if (observacoes) {
+                reportHTML += `<h5>Observações</h5><p>${observacoes}</p>`;
+            }
+
+            document.getElementById('reportContent').innerHTML = reportHTML;
+            document.getElementById('reportSection').classList.add('show');
+        }
+
+        function baixarRelatorio() {
+            // Criar conteúdo do relatório para download
+            const reportContent = document.getElementById('reportContent').innerHTML;
+            const fullReport = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Relatório de Vistoria</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h4, h5 { color: #2c3e50; }
+                        hr { border: 1px solid #ddd; }
+                    </style>
+                </head>
+                <body>
+                    ${reportContent}
+                    <p><small>Relatório gerado em ${new Date().toLocaleString('pt-BR')}</small></p>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob([fullReport], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `vistoria_${document.getElementById('nomeInquilino').value.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function limparFormulario() {
+            if (confirm('Tem certeza que deseja limpar todos os dados?')) {
+                document.getElementById('nomeInquilino').value = '';
+                document.getElementById('endereco').value = '';
+                document.getElementById('observacoes').value = '';
+                document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+                document.getElementById('checklistContainer').innerHTML = '';
+                document.getElementById('reportSection').classList.remove('show');
+                currentApartmentType = '';
+                currentPhotos = {};
+            }
+        }
+    </script>
+</body>
+</html>
